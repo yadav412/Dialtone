@@ -15,15 +15,15 @@ Tutor request records have this shape:
 | `requestTimestamp` | ISO 8601 UTC time when the server accepted the request. |
 | `sessionId` | Random ID created by the browser for the current page session. |
 | `participantId` | Experimenter-assigned anonymous study ID. |
-| `condition` | `sliders` or `text`. |
-| `inputModality` | Same value as `condition`. |
+| `condition` | `sliders`, `physical`, or `text`. |
+| `inputModality` | Same value as `condition`; physical records originate from USB serial knobs. |
 | `model` | Configured Gemini model name. |
 | `modelVersion` | Version reported by Gemini, or `null` when the service does not return one. |
 | `temperature` | Configured Gemini temperature. |
 | `request.userMessage` | Exact latest text entered by the participant. |
 | `request.systemInstruction` | System instruction sent to Gemini, including dial directives in slider mode. |
 | `request.contents` | Conversation history and latest user message sent to Gemini. |
-| `request.dials` | Three integer dial values in slider mode; `null` in text mode. |
+| `request.dials` | Three integer dial values in slider or physical mode; `null` in text mode. |
 | `request.directives` | Selected fixed dial directives; empty in text mode. |
 | `measuredLatencyMs` | Time from request start through Gemini response, before padding. |
 | `paddedLatencyMs` | Request time after enforcing the two-second minimum. |
@@ -34,6 +34,6 @@ Tutor request records have this shape:
 `timestamp` marks when the log entry is persisted; latency values use a
 monotonic timer and are durations in milliseconds.
 
-Slider updates are also written as `dial_change` records with `timestamp`,
+Slider and physical-knob updates are also written as `dial_change` records with `timestamp`,
 `sessionId`, `participantId`, `condition`, `dial`, `oldValue`, `newValue`, and
-`inputModality`. They are appended to the same daily JSONL file.
+`inputModality` (`sliders` or `physical`). They are appended to the same daily JSONL file.

@@ -14,9 +14,9 @@ public:
     // defining the vars
 
 private:
-    const int Complexity = A0;
-    const int Tone = A1;
-    const int Warmth = A2;
+    const int COMPLEXITY_PIN = A0;
+    const int TONE_PIN = A1;
+    const int WARMTH_PIN = A2;
 
     // these are the values locations that we have the uno board pinned too
 };

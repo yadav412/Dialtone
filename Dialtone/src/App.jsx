@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { DIALS, DEFAULT_DIALS } from './shared/tutorConfig.js'
+import { connectToDialtone } from './shared/dialtoneSerial.js'
 import './App.css'
 
 const query = new URLSearchParams(window.location.search)
 const experimenterMode = query.get('experimenter') === '1'
 const conditionParameter = query.get('condition')
 const configuredCondition =
-  conditionParameter === 'text' || conditionParameter === 'sliders'
+  ['text', 'sliders', 'physical'].includes(conditionParameter)
     ? conditionParameter
     : import.meta.env.VITE_STUDY_CONDITION === 'text'
       ? 'text'
@@ -56,9 +57,13 @@ function App() {
   const [hasSessionActivity, setHasSessionActivity] = useState(false)
   const [pendingDialWrites, setPendingDialWrites] = useState(0)
   const [dialLogFailed, setDialLogFailed] = useState(false)
+  const [hardwareStatus, setHardwareStatus] = useState('disconnected')
+  const [hardwareError, setHardwareError] = useState('')
   const [sessionId] = useState(createSessionId)
   const chatEndRef = useRef(null)
   const dialLogQueue = useRef(Promise.resolve())
+  const dialsRef = useRef(DEFAULT_DIALS)
+  const hardwareDisconnect = useRef(null)
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
@@ -84,11 +89,13 @@ function App() {
     }
   }, [])
 
-  function updateDial(id, value) {
-    const oldValue = dials[id]
+  function updateDial(id, value, inputModality = 'sliders') {
+    const oldValue = dialsRef.current[id]
     if (oldValue === value) return
 
-    setDials((current) => ({ ...current, [id]: value }))
+    const nextDials = { ...dialsRef.current, [id]: value }
+    dialsRef.current = nextDials
+    setDials(nextDials)
     setHasSessionActivity(true)
     setPendingDialWrites((pending) => pending + 1)
 
@@ -100,7 +107,7 @@ function App() {
           body: JSON.stringify({
             sessionId,
             participantId: participantId.trim(),
-            condition: 'sliders',
+            condition: inputModality,
             dial: id,
             oldValue,
             newValue: value,
@@ -128,12 +135,53 @@ function App() {
       nextCondition === condition ||
       isSending ||
       pendingDialWrites > 0 ||
-      dialLogFailed
+      dialLogFailed ||
+      hardwareStatus === 'connected' ||
+      hardwareStatus === 'connecting'
     ) return
     setCondition(nextCondition)
     setMessages([])
     setDraft('')
     setError('')
+  }
+
+  async function connectHardware() {
+    setHardwareStatus('connecting')
+    setHardwareError('')
+
+    try {
+      hardwareDisconnect.current = await connectToDialtone(
+        (nextDials) => {
+          for (const dial of DIALS) {
+            updateDial(dial.id, nextDials[dial.id], 'physical')
+          }
+        },
+        (disconnectError) => {
+          hardwareDisconnect.current = null
+          setHardwareStatus('error')
+          setHardwareError(disconnectError.message)
+        },
+      )
+      setHardwareStatus('connected')
+    } catch (connectionError) {
+      hardwareDisconnect.current = null
+      setHardwareStatus('error')
+      setHardwareError(connectionError.message || 'Unable to connect to the DialTone device.')
+    }
+  }
+
+  async function disconnectHardware() {
+    if (!hardwareDisconnect.current) return
+    setHardwareStatus('disconnecting')
+    try {
+      await hardwareDisconnect.current()
+      hardwareDisconnect.current = null
+      setHardwareStatus('disconnected')
+      setHardwareError('')
+    } catch (disconnectError) {
+      setHardwareStatus('error')
+      setHardwareError(disconnectError.message || 'Unable to close the serial connection.')
+    }
   }
 
   async function handleSubmit(event) {
@@ -262,7 +310,13 @@ function App() {
                   type="button"
                   className={condition === 'sliders' ? 'condition-option selected' : 'condition-option'}
                   aria-pressed={condition === 'sliders'}
-                  disabled={isSending || pendingDialWrites > 0 || dialLogFailed}
+                  disabled={
+                    isSending ||
+                    pendingDialWrites > 0 ||
+                    dialLogFailed ||
+                    hardwareStatus === 'connected' ||
+                    hardwareStatus === 'connecting'
+                  }
                   onClick={() => changeCondition('sliders')}
                 >
                   Sliders
@@ -271,29 +325,93 @@ function App() {
                   type="button"
                   className={condition === 'text' ? 'condition-option selected' : 'condition-option'}
                   aria-pressed={condition === 'text'}
-                  disabled={isSending || pendingDialWrites > 0 || dialLogFailed}
+                  disabled={
+                    isSending ||
+                    pendingDialWrites > 0 ||
+                    dialLogFailed ||
+                    hardwareStatus === 'connected' ||
+                    hardwareStatus === 'connecting'
+                  }
                   onClick={() => changeCondition('text')}
                 >
                   Text prompt
                 </button>
+                <button
+                  type="button"
+                  className={condition === 'physical' ? 'condition-option selected' : 'condition-option'}
+                  aria-pressed={condition === 'physical'}
+                  disabled={
+                    isSending ||
+                    pendingDialWrites > 0 ||
+                    dialLogFailed ||
+                    hardwareStatus === 'connected' ||
+                    hardwareStatus === 'connecting'
+                  }
+                  onClick={() => changeCondition('physical')}
+                >
+                  Physical knobs
+                </button>
               </div>
               <p className="field-help">
-                Changing conditions starts a fresh conversation.
+                Changing conditions starts a fresh conversation. Disconnect the device before switching modes.
               </p>
             </section>
           )}
 
-          {condition === 'sliders' ? (
+          {condition === 'physical' && (
+            <section className="panel hardware-panel" aria-labelledby="hardware-panel-title">
+              <div className="panel-heading">
+                <div>
+                  <p className="eyebrow">HARDWARE INPUT</p>
+                  <h2 id="hardware-panel-title">DialTone device</h2>
+                </div>
+                <span className={`hardware-indicator ${hardwareStatus}`} aria-hidden="true" />
+              </div>
+              <p className="hardware-status" role="status">
+                {hardwareStatus === 'connected'
+                  ? 'Connected over USB'
+                  : hardwareStatus === 'connecting'
+                    ? 'Choose your device…'
+                    : hardwareStatus === 'disconnecting'
+                      ? 'Disconnecting…'
+                      : hardwareStatus === 'error'
+                        ? 'Connection error'
+                        : 'Not connected'}
+              </p>
+              {hardwareError && <p className="hardware-error">{hardwareError}</p>}
+              <button
+                className="hardware-button"
+                type="button"
+                disabled={
+                  !participantId.trim() ||
+                  hardwareStatus === 'connecting' ||
+                  hardwareStatus === 'disconnecting'
+                }
+                onClick={hardwareStatus === 'connected' ? disconnectHardware : connectHardware}
+              >
+                {hardwareStatus === 'connected' ? 'Disconnect device' : 'Connect device'}
+              </button>
+              {!participantId.trim() && (
+                <p className="field-help">Enter your anonymous participant ID before connecting.</p>
+              )}
+            </section>
+          )}
+
+          {condition !== 'text' ? (
             <section className="panel dial-panel" aria-labelledby="dial-panel-title">
               <div className="panel-heading">
                 <div>
                   <p className="eyebrow">TUTOR STYLE</p>
-                  <h2 id="dial-panel-title">Adjust your dials</h2>
+                  <h2 id="dial-panel-title">
+                    {condition === 'physical' ? 'Your dial settings' : 'Adjust your dials'}
+                  </h2>
                 </div>
                 <span className="dial-count">0—10</span>
               </div>
               <p className="panel-description">
-                Changes apply to the next response.
+                {condition === 'physical'
+                  ? 'Turn the connected knobs. Settings apply to the next response.'
+                  : 'Changes apply to the next response.'}
               </p>
               <div className="dial-list">
                 {DIALS.map((dial) => (
@@ -302,6 +420,7 @@ function App() {
                     dial={dial}
                     value={dials[dial.id]}
                     disabled={
+                      condition === 'physical' ||
                       !participantId.trim() ||
                       isSending ||
                       pendingDialWrites > 0 ||

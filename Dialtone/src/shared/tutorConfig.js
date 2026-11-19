@@ -90,8 +90,8 @@ export function getDialDirectives(dials) {
 }
 
 export function buildModelInput({ condition, userMessage, dials, history = [] }) {
-  if (condition !== 'sliders' && condition !== 'text') {
-    throw new RangeError('Condition must be "sliders" or "text".')
+  if (!['sliders', 'physical', 'text'].includes(condition)) {
+    throw new RangeError('Condition must be "sliders", "physical", or "text".')
   }
   if (typeof userMessage !== 'string' || !userMessage.trim()) {
     throw new TypeError('A non-empty user message is required.')

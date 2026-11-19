@@ -9,3 +9,5 @@ const res = await ai.models.generateContent({
 });
 
 console.log(res.text);
+
+ 

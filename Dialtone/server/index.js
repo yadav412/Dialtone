@@ -141,7 +141,7 @@ function createLogRecord(
       userMessage: body.userMessage,
       systemInstruction: modelInput.systemInstruction,
       contents: modelInput.contents,
-      dials: body.condition === 'sliders' ? body.dials : null,
+      dials: body.condition === 'text' ? null : body.dials,
       directives: modelInput.directives,
     },
     measuredLatencyMs,
@@ -282,7 +282,7 @@ async function handleDialChange(request, response) {
     !sessionIdPattern.test(body.sessionId) ||
     typeof body.participantId !== 'string' ||
     !participantIdPattern.test(body.participantId) ||
-    body.condition !== 'sliders'
+    !['sliders', 'physical'].includes(body.condition)
   ) {
     sendJson(response, 400, { error: 'Invalid dial-change event.' })
     return
@@ -314,7 +314,7 @@ async function handleDialChange(request, response) {
       dial: dial.id,
       oldValue: body.oldValue,
       newValue: body.newValue,
-      inputModality: 'sliders',
+      inputModality: body.condition,
     })
   } catch (error) {
     console.error('Unable to write the dial-change event:', error)

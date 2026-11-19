@@ -34,6 +34,17 @@ test('slider mode maps dial levels to instructions in the shared system prompt',
   assert.equal(request.contents.at(-1).parts[0].text, 'Explain photosynthesis.')
 })
 
+test('physical knobs use the same directives and prompt as on-screen sliders', () => {
+  const input = {
+    userMessage: 'Explain photosynthesis.',
+    dials: { complexity: 2, tone: 6, warmth: 8 },
+  }
+  const sliders = buildModelInput({ ...input, condition: 'sliders' })
+  const physical = buildModelInput({ ...input, condition: 'physical' })
+
+  assert.deepEqual(physical, sliders)
+})
+
 test('text mode sends the exact user text without dial directives', () => {
   const userMessage = '  Please explain it simply.\nUse an example.  '
   const request = buildModelInput({

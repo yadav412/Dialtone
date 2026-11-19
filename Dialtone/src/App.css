@@ -201,7 +201,7 @@
 
 .condition-switch {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   margin-top: 16px;
   padding: 4px;
@@ -217,7 +217,7 @@
   color: var(--text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
 }
 
@@ -229,6 +229,60 @@
 
 .condition-option:disabled {
   cursor: wait;
+}
+
+.hardware-panel {
+  padding: 18px 20px;
+  text-align: left;
+}
+
+.hardware-indicator {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #aaa4b2;
+}
+
+.hardware-indicator.connected {
+  background: #49a67a;
+  box-shadow: 0 0 0 3px #e5f4ec;
+}
+
+.hardware-indicator.error {
+  background: #bd5a58;
+  box-shadow: 0 0 0 3px #fae7e6;
+}
+
+.hardware-status,
+.hardware-error {
+  margin: 11px 0 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.hardware-error {
+  color: #8d3434;
+}
+
+.hardware-button {
+  width: 100%;
+  min-height: 35px;
+  margin-top: 12px;
+  border: 1px solid #e3daf2;
+  border-radius: 8px;
+  background: #faf8ff;
+  color: var(--accent-deep);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.hardware-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .dial-count {
