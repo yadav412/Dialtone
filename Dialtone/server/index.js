@@ -13,7 +13,7 @@ import {
 const serverDirectory = dirname(fileURLToPath(import.meta.url))
 const logDirectory = resolve(serverDirectory, '../data/logs')
 const port = Number(process.env.DIALTONE_API_PORT || 3001)
-const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
+const model = process.env.GEMINI_MODEL || 'gemini-3.8-flash'
 const temperature = Number(process.env.GEMINI_TEMPERATURE || 0.7)
 const geminiTimeoutMs = Number(process.env.GEMINI_TIMEOUT_MS || 60_000)
 const apiKey = process.env.GEMINI_API_KEY

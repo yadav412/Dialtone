@@ -6,7 +6,7 @@ The React app provides three tutor-input conditions:
 - **Physical knobs:** connect the Arduino-compatible DialTone device over USB serial. The same three 0–10 dial values and directives are used as in slider mode.
 - **Text prompt:** send a free-text request without converting it into dial directives.
 
-All conditions use the same Gemini model, temperature, tutor instructions, chat history format, and minimum two-second response time. Physical and slider conditions use the exact same dial-to-directive mapping. The Gemini API key stays in the local Node server and is never sent to the browser. The current model defaults to `gemini-2.5-flash`, matching the existing Gemini provider example.
+All conditions use the same Gemini model, temperature, tutor instructions, chat history format, and minimum two-second response time. Physical and slider conditions use the exact same dial-to-directive mapping. The Gemini API key stays in the local Node server and is never sent to the browser. The current model defaults to `gemini-3.8-flash`.
 
 ## Run locally
 
@@ -37,7 +37,7 @@ Set these values in `.env` and restart the app:
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | unset | Server-only Gemini API key |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model used in both conditions |
+| `GEMINI_MODEL` | `gemini-3.8-flash` | Gemini model used in both conditions |
 | `GEMINI_TEMPERATURE` | `0.7` | Shared generation temperature (0-2) |
 | `GEMINI_TIMEOUT_MS` | `60000` | Gemini request timeout in milliseconds |
 | `DIALTONE_API_PORT` | `3001` | Local API server port |
