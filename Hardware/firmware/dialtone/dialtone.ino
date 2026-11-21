@@ -3,7 +3,7 @@
 
 namespace {
 dialtone controls;
-constexpr unsigned long SERIAL_INTERVAL_MS = 50;
+constexpr unsigned long SERIAL_INTERVAL_MS = 5;
 }
 
 void dialtone::begin()
