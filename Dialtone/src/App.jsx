@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import { DIALS, DEFAULT_DIALS } from './shared/tutorConfig.js'
 import { connectToDialtone } from './shared/dialtoneSerial.js'
 import './App.css'
@@ -17,32 +19,64 @@ function createSessionId() {
   return window.crypto?.randomUUID?.() ?? `session-${Date.now()}`
 }
 
-function DialControl({ dial, value, onChange, disabled }) {
+export function DialControl({ dial, value, onChange, disabled, physical }) {
   return (
     <div className="dial-control">
       <div className="dial-heading">
-        <label htmlFor={`dial-${dial.id}`}>{dial.label}</label>
-        <output htmlFor={`dial-${dial.id}`} className="dial-value">
+        {physical
+          ? <span id={`dial-label-${dial.id}`}>{dial.label}</span>
+          : <label htmlFor={`dial-${dial.id}`}>{dial.label}</label>}
+        <output htmlFor={physical ? undefined : `dial-${dial.id}`} className="dial-value">
           {value}
         </output>
       </div>
-      <input
-        id={`dial-${dial.id}`}
-        type="range"
-        min="0"
-        max="10"
-        step="1"
-        value={value}
-        disabled={disabled}
-        onChange={(event) => onChange(Number(event.target.value))}
-        aria-valuetext={`${value} of 10`}
-      />
+      {physical ? (
+        <div
+          className="physical-dial"
+          role="meter"
+          aria-labelledby={`dial-label-${dial.id}`}
+          aria-valuemin={0}
+          aria-valuemax={10}
+          aria-valuenow={value}
+          aria-valuetext={`${value} of 10`}
+        >
+          <svg className="dial-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <circle className="dial-ring-track" cx="50" cy="50" r="42" />
+            <circle
+              className="dial-ring-progress"
+              cx="50"
+              cy="50"
+              r="42"
+              style={{ strokeDasharray: `${value * 19.792} 263.894` }}
+            />
+          </svg>
+          <span className="dial-knob" aria-hidden="true">
+            <span className="dial-pointer" style={{ transform: `rotate(${-135 + value * 27}deg)` }} />
+          </span>
+        </div>
+      ) : (
+        <input
+          id={`dial-${dial.id}`}
+          type="range"
+          min="0"
+          max="10"
+          step="1"
+          value={value}
+          disabled={disabled}
+          onChange={(event) => onChange(Number(event.target.value))}
+          aria-valuetext={`${value} of 10`}
+        />
+      )}
       <div className="dial-endpoints" aria-hidden="true">
         <span>{dial.lowLabel}</span>
         <span>{dial.highLabel}</span>
       </div>
     </div>
   )
+}
+
+export function TutorMessage({ content }) {
+  return <div className="markdown-content"><ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown></div>
 }
 
 function App() {
@@ -419,6 +453,7 @@ function App() {
                     key={dial.id}
                     dial={dial}
                     value={dials[dial.id]}
+                    physical={condition === 'physical'}
                     disabled={
                       condition === 'physical' ||
                       !participantId.trim() ||
@@ -495,7 +530,9 @@ function App() {
                       {message.role === 'user' ? 'You' : 'Your tutor'}
                     </p>
                     <div className="message-bubble">
-                      <p>{message.content}</p>
+                      {message.role === 'assistant'
+                        ? <TutorMessage content={message.content} />
+                        : <p>{message.content}</p>}
                     </div>
                     {message.latency && (
                       <p className="message-meta">

@@ -26,7 +26,7 @@ All conditions use the same Gemini model, temperature, tutor instructions, chat 
 1. Connect the three potentiometers to analog pins A0 (complexity), A1 (tone), and A2 (warmth), with the board's normal power and ground connections.
 2. Flash `Hardware/firmware/dialtone` to an Arduino-compatible board. The firmware streams one JSON line of raw 10-bit ADC values every 50 ms at 115200 baud.
 3. Use Chrome or Edge on localhost (or HTTPS). Open `?experimenter=1`, select **Physical knobs**, and choose **Connect device**. The browser asks for serial-port permission.
-4. The frontend smooths readings and debounces 0–10 changes before updating the displayed values and recording dial-change events. Disconnect the device before changing input conditions.
+4. The frontend smooths readings and debounces 0–10 changes before updating the on-screen dial indicators and recording dial-change events. The indicators are read-only; turn the physical knobs to change them. Disconnect the device before changing input conditions.
 
 The development command starts both the Vite UI and the local Gemini API server. Without a configured key, the UI still loads and displays an explicit setup error when a message is sent.
 
