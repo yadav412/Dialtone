@@ -2,16 +2,16 @@
 
 ## What exists
 
-- The runnable app is under `Dialtone/`: React 19/Vite, with slider and typed-prompt tutor modes, chat history, experimenter mode switching, and an API connection to Gemini. The Gemini key is read by the local Node server, not exposed to the browser.
-- `Dialtone/server/` provides the shared Gemini request path, a configurable timeout, 2-second minimum response time, and local JSONL logging for tutor requests and slider changes. Model defaults are `gemini-2.5-flash` and temperature `0.7`, configurable through `.env`. `Backend/AI tutor/providers/` still contains separate Gemini, DeepSeek/Ollama, and Qwen/Ollama examples; `document ingestion/ingestion.ts` is empty.
-- `Hardware/firmware/dialtone/` contains an unfinished Arduino sketch, and `Hardware/protocol/prompts.ts` is empty. There is no working serial protocol or host reader. Hardware firmware and serial-reader implementation are being handled by another contributor; the software work here should agree an input contract with that owner and consume dial values through the shared dial-state interface.
-- `Backend/CV gaze tracker/main.py` and `Data analysis/placeholder.py` are empty. The app has dev, build, lint, and focused unit-test scripts; `Dialtone/.gitignore` excludes local `.env` and `data/` files.
+- The runnable app is under `app/`: React 19/Vite, with slider and typed-prompt tutor modes, chat history, experimenter mode switching, and an API connection to Gemini. The Gemini key is read by the local Node server, not exposed to the browser.
+- `app/server/` provides the shared Gemini request path, a configurable timeout, 2-second minimum response time, and local JSONL logging for tutor requests and slider changes. Model defaults are `gemini-2.5-flash` and temperature `0.7`, configurable through `.env`. `backend/ai-tutor/providers/` still contains separate Gemini, DeepSeek/Ollama, and Qwen/Ollama examples; `document ingestion/ingestion.ts` is empty.
+- `hardware/firmware/dialtone/` contains an unfinished Arduino sketch, and `hardware/protocol/prompts.ts` is empty. There is no working serial protocol or host reader. Hardware firmware and serial-reader implementation are being handled by another contributor; the software work here should agree an input contract with that owner and consume dial values through the shared dial-state interface.
+- `backend/gaze-tracker/main.py` and `analysis/placeholder.py` are empty. The app has dev, build, lint, and focused unit-test scripts; `app/.gitignore` excludes local `.env` and `data/` files.
 - The repo includes proposal PDFs and design images, but no editable lesson, quiz, questionnaire, or secondary-task configuration files.
 
 ## Gaps and integration points
 
 - The on-screen slider and typed-prompt conditions share one Gemini endpoint and system prompt. Typed input is sent unchanged; slider directives use an editable 11-level lookup. Physical input still needs to connect to this shared dial-state/request contract after coordination with the hardware contributor.
-- Local append-only request and dial-change logs are documented in `Dialtone/docs/data-log-schema.md`. Participant/session setup is minimal; full session resumption, condition ordering, questionnaires, comprehension, and secondary-task flow remain to be implemented with team-approved content.
+- Local append-only request and dial-change logs are documented in `app/docs/data-log-schema.md`. Participant/session setup is minimal; full session resumption, condition ordering, questionnaires, comprehension, and secondary-task flow remain to be implemented with team-approved content.
 - Focused mapping and condition-prompt tests exist. Analog quantization and physical/on-screen parity depend on the hardware contributor's eventual interface; mock serial support is not part of this UI task.
 - Do not begin webcam gaze capture or Phase 2/motorized controls until the team has settled consent/privacy and implementation scope. Motorized controls are explicitly out of scope without team approval.
 

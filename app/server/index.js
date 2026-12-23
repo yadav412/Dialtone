@@ -163,7 +163,7 @@ async function handleChat(request, response) {
 
   if (!ai) {
     sendJson(response, 503, {
-      error: 'Gemini is not configured. Add GEMINI_API_KEY to Dialtone/.env and restart the API.',
+      error: 'Gemini is not configured. Add GEMINI_API_KEY to app/.env and restart the API.',
     })
     return
   }
@@ -347,6 +347,6 @@ const server = createServer(async (request, response) => {
 server.listen(port, '127.0.0.1', () => {
   console.log(`DialTone API listening on http://127.0.0.1:${port}`)
   if (!apiKey) {
-    console.warn('GEMINI_API_KEY is not set. Add it to Dialtone/.env before sending messages.')
+    console.warn('GEMINI_API_KEY is not set. Add it to app/.env before sending messages.')
   }
 })
